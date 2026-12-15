@@ -1,0 +1,33 @@
+name: Generate ZeraOS Telecom Synced Video
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  render-telecom:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg & Python Libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install numpy pillow
+
+      - name: Generate Audio-Synced Telecom Video
+        run: python3 generate_telecom_video.py
+
+      - name: Publish Video to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-telecom
+          name: ZeraOS Telecom Live Synced Video
+          files: ZeraOS_Telecom_Synced.mp4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
